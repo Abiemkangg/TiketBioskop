@@ -13,8 +13,10 @@ SELECT
     judul_film,
     genre,
     durasi,
-    deskripsi
+    sutradara
 FROM film;
+
+select * from ViewFilm;
 
 CREATE OR REPLACE VIEW ViewStudio AS
 SELECT
@@ -58,4 +60,3 @@ SELECT
     alasan,
     waktu_batal
 FROM pembatalan_tiket;
-DELIMITER $$

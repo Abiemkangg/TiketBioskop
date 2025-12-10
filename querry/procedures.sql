@@ -10,7 +10,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal tambah user';
+
     END;
 
     START TRANSACTION;
@@ -22,29 +22,29 @@ BEGIN
 END$$
 
 DELIMITER ;
-
+drop procedure SP_UPDATE_USER;
 DELIMITER $$
 
 CREATE PROCEDURE SP_UPDATE_USER(
     IN p_id INT,
     IN p_username VARCHAR(50),
     IN p_password VARCHAR(255),
-    IN p_nama VARCHAR(100),
+    IN p_nama_lengkap VARCHAR(100),
     IN p_role VARCHAR(20)
 )
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal update user';
+    
     END;
 
     START TRANSACTION;
-
+    
     UPDATE users
     SET username = p_username,
         password = p_password,
-        nama_lengkap = p_nama,
+        nama_lengkap = p_nama_lengkap,
         role = p_role
     WHERE user_id = p_id;
 
@@ -60,7 +60,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal hapus user';
+        
     END;
 
     START TRANSACTION;
@@ -94,25 +94,25 @@ CREATE PROCEDURE SP_TAMBAH_FILM(
     IN p_judul VARCHAR(100),
     IN p_genre VARCHAR(50),
     IN p_durasi INT,
-    IN p_deskripsi TEXT
+    IN p_sutradara TEXT
 )
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal tambah film';
+
     END;
 
     START TRANSACTION;
 
-    INSERT INTO film(judul_film, genre, durasi, deskripsi)
-    VALUES(p_judul, p_genre, p_durasi, p_deskripsi);
+    INSERT INTO film(judul_film, genre, durasi, sutradara)
+    VALUES(p_judul, p_genre, p_durasi, p_sutradara);
 
     COMMIT;
 END$$
 
 DELIMITER ;
-
+DROP PROCEDURE SP_UPDATE_FILM;
 DELIMITER $$
 
 CREATE PROCEDURE SP_UPDATE_FILM(
@@ -120,13 +120,13 @@ CREATE PROCEDURE SP_UPDATE_FILM(
     IN p_judul VARCHAR(100),
     IN p_genre VARCHAR(50),
     IN p_durasi INT,
-    IN p_deskripsi TEXT
+    IN p_sutradara VARCHAR(100)
 )
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal update film';
+      
     END;
 
     START TRANSACTION;
@@ -135,7 +135,7 @@ BEGIN
     SET judul_film = p_judul,
         genre = p_genre,
         durasi = p_durasi,
-        deskripsi = p_deskripsi
+        sutradara = p_sutradara
     WHERE film_id = p_id;
 
     COMMIT;
@@ -150,7 +150,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal hapus film';
+       
     END;
 
     START TRANSACTION;
@@ -162,31 +162,42 @@ END$$
 
 DELIMITER ;
 
+DROP PROCEDURE SP_GET_FILM;
+           
+
 DELIMITER $$
+
 CREATE PROCEDURE SP_GET_FILM()
-BEGIN
-    SELECT * FROM ViewFilm;
-END;
-DELIMITER ;
-
-DELIMITER $$
-
-CREATE PROCEDURE SP_TAMBAH_STUDIO(
-    IN p_nama VARCHAR(50),
-    IN p_kapasitas INT
-)
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal tambah studio';
     END;
 
     START TRANSACTION;
 
-    INSERT INTO studio(nama_studio, kapasitas)
-    VALUES(p_nama, p_kapasitas);
+    SELECT * FROM ViewFilm;
 
+    COMMIT;
+END$$
+
+DELIMITER ;
+
+
+DELIMITER $$
+
+CREATE PROCEDURE SP_TAMBAH_STUDIO(
+	IN p_nama VARCHAR(50),
+    IN p_kapasitas INT)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN 
+        ROLLBACK;
+    END;
+
+    START TRANSACTION;
+	INSERT INTO studio(nama_studio, kapasitas)
+    VALUES(p_nama, p_kapasitas);
     COMMIT;
 END$$
 
@@ -203,7 +214,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal update studio';
+      
     END;
 
     START TRANSACTION;
@@ -219,14 +230,24 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
+
 CREATE PROCEDURE SP_GET_STUDIO()
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN 
+        ROLLBACK;
+    END;
+
+    START TRANSACTION;
+
     SELECT * FROM ViewStudio;
-END;
+
+    COMMIT;
+END$$
+
 DELIMITER ;
 
 DELIMITER $$
-
 CREATE PROCEDURE SP_TAMBAH_KURSI(
     IN p_studio INT,
     IN p_nomor VARCHAR(10)
@@ -235,28 +256,32 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal tambah kursi';
+      
     END;
 
     START TRANSACTION;
 
-    INSERT INTO kursi(studio_id, nomor_kursi) VALUES(p_studio, p_nomor);
+    INSERT INTO kursi(studio_id, nomor_kursi)
+    VALUES(p_studio, p_nomor);
 
     COMMIT;
 END$$
 
 DELIMITER ;
 
-DROP PROCEDURE IF EXISTS SP_TAMBAH_KURSI;
-
 DELIMITER $$
+
+
 CREATE PROCEDURE SP_KURSI_TERSEDIA_PER_JADWAL(IN p_jadwal INT)
 BEGIN
-    SELECT *
+    SELECT k.*
     FROM ViewKursi k
     WHERE FN_KursiSudahDipakai(p_jadwal, k.kursi_id) = 0;
-END;
+END $$
+
 DELIMITER ;
+
+
 DROP PROCEDURE IF EXISTS SP_TAMBAH_JADWAL;
 DELIMITER $$
 
@@ -270,7 +295,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal tambah jadwal';
+       
     END;
 
     START TRANSACTION;
@@ -296,7 +321,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal update jadwal';
+     
     END;
 
     START TRANSACTION;
@@ -320,7 +345,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal hapus jadwal';
+
     END;
 
     START TRANSACTION;
@@ -333,10 +358,21 @@ END$$
 DELIMITER ;
 
 DELIMITER $$
+
 CREATE PROCEDURE SP_GET_JADWAL_FILM()
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN 
+        ROLLBACK;
+    END;
+
+    START TRANSACTION;
+
     SELECT * FROM ViewJadwal;
-END;
+
+    COMMIT;
+END$$
+
 DELIMITER ;
 
 DELIMITER $$
@@ -353,7 +389,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal memesan tiket';
+       
     END;
 
     START TRANSACTION;
@@ -362,7 +398,7 @@ BEGIN
 
     IF kursiKosong = 0 THEN
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Kursi sudah dipesan!';
+
     END IF;
 
     SET kode = FN_GenerateKodeTiket();
@@ -375,26 +411,50 @@ END$$
 
 DELIMITER ;
 
+drop procedure SP_TAMPILKAN_TIKET;
 DELIMITER $$
+
 CREATE PROCEDURE SP_TAMPILKAN_TIKET(IN p_kode BIGINT)
 BEGIN
-    SELECT * FROM ViewTiket WHERE kode_tiket = p_kode;
-END;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN 
+        ROLLBACK;
+    END;
+
+    START TRANSACTION;
+
+    SELECT * FROM ViewTiket WHERE tiket_id = p_kode;
+
+    COMMIT;
+END$$
+
 DELIMITER ;
 
 DELIMITER $$
 CREATE PROCEDURE SP_TIKET_TERJUAL()
+
 BEGIN
+	DECLARE EXIT HANDLER FOR SQLEXCEPTION
+	BEGIN
+    ROLLBACK ;
+    
+    END;
+    
+    START TRANSACTION;
+    
     SELECT
         j.jadwal_id,
         f.judul_film,
         FN_HitungTiketTerjual(j.jadwal_id) AS total_terjual
     FROM ViewJadwal j
     JOIN ViewFilm f ON f.film_id = j.film_id;
-END;
+    commit;
+END$$
 DELIMITER ;
 
 DELIMITER $$
+
+
 
 CREATE PROCEDURE SP_BATALKAN_TIKET(
     IN p_tiket INT,
@@ -405,7 +465,7 @@ BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN 
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Gagal batal tiket';
+  
     END;
 
     START TRANSACTION;
@@ -419,11 +479,3 @@ BEGIN
 END$$
 
 DELIMITER ;
-
-
-
-
-
-
-
-
